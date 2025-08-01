@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Meu Site Flask{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>🏠 Bem-vindo ao Meu Site Flask!</h1>
+    <p>Esta é a página inicial criada com templates Jinja2.</p>
+    
+    <h2>🎯 O que você pode fazer aqui:</h2>
+    <div class="grid">
+        <div class="card">
+            <h3>👤 Perfis de Usuários</h3>
+            <p>Veja perfis dinâmicos com dados personalizados.</p>
+            <a href="/usuario/nathan" class="btn">Ver Perfil do Nathan</a>
+        </div>
+        
+        <div class="card">
+            <h3>📦 Produtos</h3>
+            <p>Lista de produtos com preços e categorias.</p>
+            <a href="/produtos" class="btn">Ver Produtos</a>
+        </div>
+        
+        <div class="card">
+            <h3>📞 Contato</h3>
+            <p>Formulário de contato funcional.</p>
+            <a href="/contato" class="btn">Fale Conosco</a>
+        </div>
+        
+        <div class="card">
+            <h3>📊 Dashboard</h3>
+            <p>Painel com estatísticas e condicionais.</p>
+            <a href="/dashboard" class="btn">Ver Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

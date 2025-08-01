@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Produtos - Meu Site Flask{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>📦 Nossos Produtos</h1>
+    <p>Encontramos <strong>{{ total_produtos }}</strong> produtos para você!</p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Categoria</th>
+                <th>Preço</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for produto in produtos %}
+            <tr>
+                <td>{{ produto.id }}</td>
+                <td>{{ produto.nome }}</td>
+                <td>{{ produto.categoria }}</td>
+                <td>
+                    {% if produto.preco > 500 %}
+                        <span style="color: red; font-weight: bold;">
+                            R$ {{ "%.2f"|format(produto.preco) }}
+                        </span>
+                    {% else %}
+                        R$ {{ "%.2f"|format(produto.preco) }}
+                    {% endif %}
+                </td>
+                <td>
+                    {% if produto.preco > 500 %}
+                        <button class="btn btn-warning">Produto Caro</button>
+                    {% else %}
+                        <button class="btn btn-success">Comprar</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

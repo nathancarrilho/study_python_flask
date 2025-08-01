@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Meu Site Flask{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>📊 Dashboard Executivo</h1>
+    
+    <div class="grid">
+        <div class="card">
+            <h3>💰 Vendas Hoje</h3>
+            <h2 style="color: green;">R$ {{ "%.2f"|format(stats.vendas_hoje) }}</h2>
+        </div>
+        
+        <div class="card">
+            <h3>📦 Pedidos Pendentes</h3>
+            <h2 style="color: orange;">{{ stats.pedidos_pendentes }}</h2>
+        </div>
+        
+        <div class="card">
+            <h3>👥 Usuários Online</h3>
+            <h2 style="color: blue;">{{ stats.usuarios_online }}</h2>
+        </div>
+        
+        <div class="card">
+            <h3>⚠️ Status do Estoque</h3>
+            {% if stats.estoque_baixo %}
+                <div class="alert alert-warning">
+                    <strong>Atenção!</strong> Estoque baixo detectado!
+                    
+                    <h4>Produtos com estoque baixo:</h4>
+                    <ul>
+                        {% for produto in stats.produtos_estoque_baixo %}
+                            <li>{{ produto }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% else %}
+                <div class="alert alert-success">
+                    ✅ Estoque normal
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Mensagem Enviada - Meu Site Flask{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="alert alert-success">
+        <h1>✅ Mensagem Enviada com Sucesso!</h1>
+        <p>Obrigado por entrar em contato conosco!</p>
+    </div>
+    
+    <h2>📋 Resumo da sua mensagem:</h2>
+    <table>
+        <tr>
+            <th>Nome:</th>
+            <td>{{ dados.nome }}</td>
+        </tr>
+        <tr>
+            <th>E-mail:</th>
+            <td>{{ dados.email }}</td>
+        </tr>
+        <tr>
+            <th>Enviado em:</th>
+            <td>{{ dados.enviado_em }}</td>
+        </tr>
+    </table>
+    
+    <div style="background: #f8f9fa; padding: 1rem; border-radius: 5px; margin-top: 1rem;">
+        <strong>Mensagem:</strong><br>
+        {{ dados.mensagem }}
+    </div>
+    
+    <div style="margin-top: 2rem;">
+        <a href="/contato" class="btn">📞 Enviar Outra Mensagem</a>
+        <a href="/" class="btn">🏠 Voltar ao Início</a>
+    </div>
+</div>
+{% endblock %}

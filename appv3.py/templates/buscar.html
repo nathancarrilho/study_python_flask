@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar Posts{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>🔍 Buscar Posts</h1>
+    
+    <form method="GET">
+        <div class="form-group">
+            <label for="q">Digite sua busca:</label>
+            <input type="text" id="q" name="q" placeholder="Digite palavras-chave..." required>
+        </div>
+        
+        <button type="submit" class="btn">🔍 Buscar</button>
+        <a href="{{ url_for('home') }}" class="btn btn-warning">🏠 Voltar</a>
+    </form>
+</div>
+{% endblock %}

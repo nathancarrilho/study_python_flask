@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>👤 {{ titulo }}</h1>
+    
+    <div class="grid">
+        <div>
+            <h2>📋 Informações Pessoais</h2>
+            <table>
+                <tr>
+                    <th>Nome:</th>
+                    <td>{{ usuario.nome }}</td>
+                </tr>
+                <tr>
+                    <th>Idade:</th>
+                    <td>{{ usuario.idade }} anos</td>
+                </tr>
+                <tr>
+                    <th>Cidade:</th>
+                    <td>{{ usuario.cidade }}</td>
+                </tr>
+                <tr>
+                    <th>Página visitada em:</th>
+                    <td>{{ agora.strftime('%d/%m/%Y às %H:%M') }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div>
+            <h2>🎯 Hobbies</h2>
+            <ul>
+                {% for hobby in usuario.hobbies %}
+                    <li>{{ hobby|title }}</li>
+                {% endfor %}
+            </ul>
+            
+            {% if usuario.hobbies|length > 2 %}
+                <p class="alert alert-success">
+                    <strong>Parabéns!</strong> Você tem {{ usuario.hobbies|length }} hobbies! 🎉
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

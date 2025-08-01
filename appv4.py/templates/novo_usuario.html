@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Usuário - SQLAlchemy ORM{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>➕ Cadastrar Novo Usuário</h1>
+    <p style="color: #666; margin-bottom: 2rem;">Preencha os dados abaixo para criar um novo usuário no sistema.</p>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <form method="POST" style="max-width: 500px;">
+        <div class="form-group">
+            <label for="nome">👤 Nome Completo:</label>
+            <input type="text" 
+                   id="nome" 
+                   name="nome" 
+                   placeholder="Digite o nome completo"
+                   value="{{ request.form.nome if request.form.nome else '' }}"
+                   required>
+        </div>
+        
+        <div class="form-group">
+            <label for="email">📧 E-mail:</label>
+            <input type="email" 
+                   id="email" 
+                   name="email" 
+                   placeholder="exemplo@email.com"
+                   value="{{ request.form.email if request.form.email else '' }}"
+                   required>
+            <small style="color: #666;">Este email será usado para identificar o usuário.</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="senha">🔒 Senha:</label>
+            <input type="password" 
+                   id="senha" 
+                   name="senha" 
+                   placeholder="Digite uma senha segura"
+                   minlength="6"
+                   required>
+            <small style="color: #666;">Mínimo 6 caracteres.</small>
+        </div>
+        
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-success">💾 Salvar Usuário</button>
+            <a href="{{ url_for('usuarios') }}" class="btn btn-warning">❌ Cancelar</a>
+        </div>
+    </form>
+    
+    <!-- Informação sobre ORM -->
+    <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #667eea;">
+        <h4 style="color: #667eea;">🧪 Como funciona com SQLAlchemy ORM:</h4>
+        <pre style="background: #2d3748; color: #e2e8f0; padding: 1rem; border-radius: 5px; margin-top: 1rem;"><code># No backend Python:
+novo_usuario = Usuario(nome=nome, email=email, senha=senha)
+db.session.add(novo_usuario)
+db.session.commit()
+
+# SQLAlchemy automaticamente:
+# ✅ Gera o SQL INSERT
+# ✅ Valida constraints (UNIQUE email)
+# ✅ Adiciona timestamp automático
+# ✅ Retorna o ID gerado</code></pre>
+    </div>
+</div>
+{% endblock %}

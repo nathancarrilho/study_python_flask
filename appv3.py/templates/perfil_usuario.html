@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}{{ usuario.nome }} - Perfil{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>👤 Perfil de {{ usuario.nome }}</h1>
+    
+    <div class="grid">
+        <div>
+            <h3>📋 Informações</h3>
+            <table>
+                <tr>
+                    <th>Nome:</th>
+                    <td>{{ usuario.nome }}</td>
+                </tr>
+                <tr>
+                    <th>E-mail:</th>
+                    <td>{{ usuario.email }}</td>
+                </tr>
+                <tr>
+                    <th>Membro desde:</th>
+                    <td>{{ usuario.criado_em[:19] }}</td>
+                </tr>
+                <tr>
+                    <th>Total de posts:</th>
+                    <td>{{ posts|length }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div>
+            <h3>📝 Posts Recentes</h3>
+            {% if posts %}
+                {% for post in posts[:3] %}
+                    <div style="background: #f8f9fa; padding: 1rem; margin-bottom: 1rem; border-radius: 5px;">
+                        <h4>{{ post.titulo }}</h4>
+                        <p style="color: #666;">{{ post.criado_em[:19] }}</p>
+                        <p>{{ post.conteudo[:100] }}{% if post.conteudo|length > 100 %}...{% endif %}</p>
+                    </div>
+                {% endfor %}
+                
+                {% if posts|length > 3 %}
+                    <p><em>E mais {{ posts|length - 3 }} posts...</em></p>
+                {% endif %}
+            {% else %}
+                <p style="color: #666;">Este usuário ainda não publicou nenhum post.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="margin-top: 2rem;">
+        <a href="{{ url_for('listar_usuarios') }}" class="btn">👥 Voltar para Usuários</a>
+    </div>
+</div>
+{% endblock %}

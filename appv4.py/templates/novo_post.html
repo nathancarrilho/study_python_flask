@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Post - SQLAlchemy ORM{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>✍️ Criar Novo Post</h1>
+    <p style="color: #666; margin-bottom: 2rem;">Compartilhe suas ideias criando um novo post no blog.</p>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    {% if usuarios %}
+        <form method="POST">
+            <div class="form-group">
+                <label for="titulo">📝 Título do Post:</label>
+                <input type="text" 
+                       id="titulo" 
+                       name="titulo" 
+                       placeholder="Digite um título atrativo"
+                       value="{{ request.form.titulo if request.form.titulo else '' }}"
+                       required>
+            </div>
+            
+            <div class="form-group">
+                <label for="autor_id">👤 Autor:</label>  
+                <select id="autor_id" name="autor_id" required>
+                    <option value="">Selecione o autor do post...</option>
+                    {% for usuario in usuarios %}
+                        <option value="{{ usuario.id }}" 
+                                {{ 'selected' if request.form.autor_id == usuario.id|string else '' }}>
+                            {{ usuario.nome }} ({{ usuario.posts|length }} posts)
+                        </option>
+                    {% endfor %}
+                </select>
+                <small style="color: #666;">Escolha quem está escrevendo este post.</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="conteudo">📄 Conteúdo:</label>
+                <textarea id="conteudo" 
+                          name="conteudo" 
+                          rows="12" 
+                          placeholder="Escreva o conteúdo do seu post aqui..."
+                          required>{{ request.form.conteudo if request.form.conteudo else '' }}</textarea>
+                <small style="color: #666;">Dica: Use parágrafos para organizar melhor o texto.</small>
+            </div>
+            
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-success">📝 Publicar Post</button>
+                <a href="{{ url_for('home') }}" class="btn btn-warning">❌ Cancelar</a>
+                <a href="{{ url_for('novo_usuario') }}" class="btn btn-info">👤 Cadastrar Autor</a>
+            </div>
+        </form>
+        
+        <!-- Preview dos usuários disponíveis -->
+        <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+            <h4 style="color: #667eea;">👥 Autores Disponíveis:</h4>
+            <div class="grid" style="margin-top: 1rem;">
+                {% for usuario in usuarios %}
+                    <div style="background: white; padding: 1rem; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <strong>{{ usuario.nome }}</strong><br>
+                        <small style="color: #666;">
+                            {{ usuario.email }} | {{ usuario.posts|length }} posts publicados
+                        </small>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+    {% else %}
+        <div class="alert alert-warning">
+            <h3>⚠️ Nenhum usuário cadastrado!</h3>
+            <p>Você precisa cadastrar pelo menos um usuário antes de criar posts.</p>
+            <a href="{{ url_for('novo_usuario') }}" class="btn btn-success">➕ Cadastrar Primeiro Usuário</a>
+        </div>
+    {% endif %}
+    
+    <!-- Explicação ORM -->
+    <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #667eea;">
+        <h4 style="color: #667eea;">🔗 Relacionamentos SQLAlchemy:</h4>
+        <pre style="background: #2d3748; color: #e2e8f0; padding: 1rem; border-radius: 5px; margin-top: 1rem;"><code># Criando o post:
+novo_post = Post(titulo=titulo, conteudo=conteudo, autor_id=autor_id)
+db.session.add(novo_post)
+db.session.commit()
+
+# SQLAlchemy automaticamente:
+# ✅ Cria a foreign key autor_id
+# ✅ Relacionamento bidirecional: post.autor e usuario.posts
+# ✅ Validação de integridade referencial</code></pre>
+    </div>
+</div>
+{% endblock %}

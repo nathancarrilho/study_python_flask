@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Usuários - SQLAlchemy ORM{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>👥 Usuários Cadastrados</h1>
+        <a href="{{ url_for('novo_usuario') }}" class="btn btn-success">➕ Novo Usuário</a>
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Estatísticas rápidas -->
+    <div class="grid" style="margin-bottom: 2rem;">
+        <div class="stats-card">
+            <div class="stats-number">{{ usuarios|length }}</div>
+            <div>Usuários Cadastrados</div>
+        </div>
+        <div class="stats-card">
+            <div class="stats-number">{{ usuarios|selectattr("posts")|list|length }}</div>
+            <div>Usuários Ativos</div>
+        </div>
+    </div>
+    
+    {% if usuarios %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>👤 Nome</th>
+                    <th>📧 Email</th>
+                    <th>📝 Posts</th>
+                    <th>📅 Cadastrado</th>
+                    <th>🔧 Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios %}
+                <tr>
+                    <td><strong>#{{ usuario.id }}</strong></td>
+                    <td>{{ usuario.nome }}</td>
+                    <td>{{ usuario.email }}</td>
+                    <td>
+                        <span style="background: #667eea; color: white; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem;">
+                            {{ usuario.posts|length }} posts
+                        </span>
+                    </td>
+                    <td>{{ usuario.criado_em.strftime('%d/%m/%Y') }}</td>
+                    <td>
+                        <a href="{{ url_for('perfil_usuario', user_id=usuario.id) }}" class="btn" style="margin-right: 0.5rem;">
+                            👤 Perfil
+                        </a>
+                        {% if usuario.posts|length == 0 %}
+                            <form method="POST" action="{{ url_for('deletar_usuario', user_id=usuario.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-warning" 
+                                        onclick="return confirm('❌ Deletar usuário {{ usuario.nome }}?')">
+                                    🗑️ Deletar
+                                </button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+            <p><strong>💡 Dica:</strong> Usuários com posts não podem ser deletados para manter a integridade do banco.</p>
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; padding: 3rem;">
+            <h2 style="color: #667eea;">👥 Nenhum usuário cadastrado</h2>
+            <p style="color: #666; margin: 1rem 0;">Cadastre o primeiro usuário para começar!</p>
+            <a href="{{ url_for('novo_usuario') }}" class="btn btn-success">➕ Cadastrar Primeiro Usuário</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

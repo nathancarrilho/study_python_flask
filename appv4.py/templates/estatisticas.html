@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Estatísticas - SQLAlchemy ORM{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>📊 Estatísticas do Blog</h1>
+    <p style="color: #666; margin-bottom: 2rem;">
+        Dados gerados em tempo real usando SQLAlchemy ORM
+    </p>
+    
+    <!-- Métricas Principais -->
+    <div class="grid" style="margin-bottom: 2rem;">
+        <div class="stats-card">
+            <div class="stats-number">{{ stats.total_usuarios }}</div>
+            <div>👥 Usuários</div>
+        </div>
+        <div class="stats-card">
+            <div class="stats-number">{{ stats.total_posts }}</div>
+            <div>📝 Posts</div>
+        </div>
+        <div class="stats-card">
+            <div class="stats-number">{{ stats.posts_recentes }}</div>
+            <div>🆕 Últimos 7 dias</div>
+        </div>
+        <div class="stats-card">
+            <div class="stats-number">{{ "%.1f"|format(stats.total_posts / stats.total_usuarios if stats.total_usuarios > 0 else 0) }}</div>
+            <div>📈 Média/Usuário</div>
+        </div>
+    </div>
+    
+    <div class="grid">
+        <!-- Top Autores -->
+        <div class="card">
+            <h3 style="color: #667eea; margin-bottom: 1rem;">🏆 Top Autores</h3>
+            {% if stats.usuarios_ativos %}
+                <table style="box-shadow: none;">
+                    <thead>
+                        <tr>
+                            <th style="background: #667eea;">👤 Autor</th>
+                            <th style="background: #667eea;">📝 Posts</th>
+                            <th style="background: #667eea;">📊 %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for autor in stats.usuarios_ativos %}
+                        <tr>
+                            <td>{{ autor.nome }}</td>
+                            <td>
+                                <span style="background: #28a745; color: white; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem;">
+                                    {{ autor.total_posts }}
+                                </span>
+                            </td>
+                            <td>
+                                {% set percentual = (autor.total_posts / stats.total_posts * 100) if stats.total_posts > 0 else 0 %}
+                                {{ "%.1f"|format(percentual) }}%
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color: #666; text-align: center; padding: 2rem;">
+                    📭 Nenhum autor ativo encontrado.
+                </p>
+            {% endif %}
+        </div>
+        
+        <!-- Posts Longos -->
+        <div class="card">
+            <h3 style="color: #667eea; margin-bottom: 1rem;">📖 Posts Mais Longos</h3>
+            {% if stats.posts_longos %}
+                {% for post in stats.posts_longos %}
+                    <div style="background: #f8f9fa; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <h4 style="color: #667eea; margin-bottom: 0.5rem;">{{ post.titulo }}</h4>
+                        <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                            👤 {{ post.autor.nome }} | 
+                            📏 {{ post.conteudo|length }} caracteres
+                        </p>
+                        <p style="line-height: 1.5;">
+                            {{ post.conteudo[:150] }}{% if post.conteudo|length > 150 %}...{% endif %}
+                        </p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: #666; text-align: center; padding: 2rem;">
+                    📭 Nenhum post encontrado.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Status do Sistema -->
+    <div class="card">
+        <h3 style="color: #28a745; margin-bottom: 1rem;">✅ Status do Sistema</h3>
+        <div style="background: #d4edda; padding: 1rem; border-radius: 8px; border-left: 4px solid #28a745;">
+            <p style="margin: 0; color: #155724;">
+                🎯 <strong>Sistema Funcionando:</strong> Todas as consultas SQLAlchemy executadas com sucesso!
+            </p>
+            <ul style="margin: 0.5rem 0 0 2rem; color: #155724;">
+                <li>✅ Banco de dados conectado</li>
+                <li>✅ Relacionamentos funcionando</li>
+                <li>✅ Consultas ORM otimizadas</li>
+                <li>✅ Templates renderizando corretamente</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Navegação -->
+    <div style="margin-top: 2rem; text-align: center;">
+        <a href="{{ url_for('home') }}" class="btn">🏠 Blog</a>
+        <a href="{{ url_for('demo_orm') }}" class="btn btn-success">🧪 Demo ORM</a>
+        <a href="{{ url_for('usuarios') }}" class="btn btn-info">👥 Usuários</a>
+        <a href="{{ url_for('api_usuarios') }}" class="btn btn-warning">🔌 API JSON</a>
+    </div>
+</div>
+{% endblock %}

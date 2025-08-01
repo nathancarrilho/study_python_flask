@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Blog - Flask com Banco{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>📝 Blog Posts</h1>
+        <div>
+            <a href="{{ url_for('novo_post') }}" class="btn">✍️ Novo Post</a>
+            <a href="{{ url_for('buscar') }}" class="btn">🔍 Buscar</a>
+        </div>
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'warning' }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    {% if posts %}
+        {% for post in posts %}
+            <article class="card" style="margin-bottom: 2rem;">
+                <h2>{{ post.titulo }}</h2>
+                <p style="color: #666; margin-bottom: 1rem;">
+                    👤 Por: <strong>{{ post.autor }}</strong> | 
+                    📅 {{ post.criado_em[:19] }}
+                </p>
+                <p>{{ post.conteudo }}</p>
+                
+                <div style="margin-top: 1rem;">
+                    <a href="{{ url_for('editar_post', post_id=post.id) }}" class="btn" style="margin-right: 1rem;">✏️ Editar</a>
+                    
+                    <form method="POST" action="{{ url_for('deletar_post', post_id=post.id) }}" style="display: inline;">
+                        <button type="submit" class="btn btn-warning" 
+                                onclick="return confirm('Tem certeza que deseja deletar este post?')">
+                            🗑️ Deletar
+                        </button>
+                    </form>
+                </div>
+            </article>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-warning">
+            <p>📭 Nenhum post encontrado.</p>
+            <a href="{{ url_for('novo_post') }}" class="btn">✍️ Criar o primeiro post</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

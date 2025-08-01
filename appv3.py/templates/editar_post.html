@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Post - Flask com Banco{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>✏️ Editar Post</h1>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'warning' }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="titulo">Título do Post:</label>
+            <input type="text" id="titulo" name="titulo" value="{{ post.titulo }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="conteudo">Conteúdo:</label>
+            <textarea id="conteudo" name="conteudo" rows="10" required>{{ post.conteudo }}</textarea>
+        </div>
+        
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn">💾 Salvar Alterações</button>
+            <a href="{{ url_for('home') }}" class="btn btn-warning">❌ Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

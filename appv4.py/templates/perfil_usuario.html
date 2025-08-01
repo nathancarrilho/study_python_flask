@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}{{ usuario.nome }} - Perfil{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>👤 Perfil de {{ usuario.nome }}</h1>
+        <div>
+            <a href="{{ url_for('usuarios') }}" class="btn">👥 Todos Usuários</a>
+            {% if usuario.posts|length == 0 %}
+                <form method="POST" action="{{ url_for('deletar_usuario', user_id=usuario.id) }}" style="display: inline;">
+                    <button type="submit" class="btn btn-warning" 
+                            onclick="return confirm('❌ Deletar usuário {{ usuario.nome }}? Esta ação não pode ser desfeita!')">
+                        🗑️ Deletar Usuário
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <div class="grid">
+        <!-- Informações do Usuário -->
+        <div class="card">
+            <h3 style="color: #667eea; margin-bottom: 1rem;">📋 Informações Pessoais</h3>
+            <table style="box-shadow: none;">
+                <tr>
+                    <th style="background: #f8f9fa; color: #333;">Nome:</th>
+                    <td>{{ usuario.nome }}</td>
+                </tr>
+                <tr>
+                    <th style="background: #f8f9fa; color: #333;">E-mail:</th>
+                    <td>{{ usuario.email }}</td>
+                </tr>
+                <tr>
+                    <th style="background: #f8f9fa; color: #333;">ID no Sistema:</th>
+                    <td>#{{ usuario.id }}</td>
+                </tr>
+                <tr>
+                    <th style="background: #f8f9fa; color: #333;">Membro desde:</th>
+                    <td>{{ usuario.criado_em.strftime('%d/%m/%Y às %H:%M') }}</td>
+                </tr>
+                <tr>
+                    <th style="background: #f8f9fa; color: #333;">Total de Posts:</th>
+                    <td>
+                        <span style="background: #667eea; color: white; padding: 0.3rem 0.8rem; border-radius: 20px;">
+                            {{ usuario.posts|length }} posts
+                        </span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- Estatísticas do Usuário -->
+        <div class="card">
+            <h3 style="color: #667eea; margin-bottom: 1rem;">📊 Estatísticas</h3>
+            
+            {% if usuario.posts %}
+                {% set total_caracteres = usuario.posts|map(attribute='conteudo')|map('length')|sum %}
+                {% set post_mais_recente = usuario.posts|sort(attribute='criado_em', reverse=true)|first %}
+                {% set post_mais_antigo = usuario.posts|sort(attribute='criado_em')|first %}
+                
+                <div class="grid">
+                    <div class="stats-card" style="font-size: 0.9rem;">
+                        <div class="stats-number" style="font-size: 1.8rem;">{{ total_caracteres }}</div>
+                        <div>Caracteres Escritos</div>
+                    </div>
+                    <div class="stats-card" style="font-size: 0.9rem;">
+                        <div class="stats-number" style="font-size: 1.8rem;">{{ (total_caracteres / usuario.posts|length)|int }}</div>
+                        <div>Média por Post</div>
+                    </div>
+                </div>
+                
+                <ul style="margin-top: 1rem; color: #666;">
+                    <li><strong>Primeiro post:</strong> {{ post_mais_antigo.criado_em.strftime('%d/%m/%Y') }}</li>
+                    <li><strong>Último post:</strong> {{ post_mais_recente.criado_em.strftime('%d/%m/%Y') }}</li>
+                    <li><strong>Post mais longo:</strong> {{ usuario.posts|sort(attribute='conteudo', reverse=true)|first.conteudo|length }} caracteres</li>
+                </ul>
+            {% else %}
+                <p style="color: #666; text-align: center; padding: 2rem;">
+                    📭 Este usuário ainda não publicou nenhum post.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Posts do Usuário -->
+    <div class="card">
+        <h3 style="color: #667eea; margin-bottom: 1rem;">
+            📝 Posts de {{ usuario.nome }}
+            {% if usuario.posts %}
+                <span style="font-size: 1rem; color: #666;">({{ usuario.posts|length }})</span>
+            {% endif %}
+        </h3>
+        
+        {% if usuario.posts %}
+            {% for post in usuario.posts|sort(attribute='criado_em', reverse=true) %}
+                <article style="background: #f8f9fa; padding: 1.5rem; margin-bottom: 1.5rem; border-radius: 10px; border-left: 4px solid #667eea;">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div style="flex: 1;">
+                            <h4 style="color: #667eea; margin-bottom: 0.5rem;">{{ post.titulo }}</h4>
+                            <p style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;">
+                                📅 {{ post.criado_em.strftime('%d/%m/%Y às %H:%M') }} | 
+                                📏 {{ post.conteudo|length }} caracteres
+                            </p>
+                            <p style="line-height: 1.6;">
+                                {{ post.conteudo[:200] }}{% if post.conteudo|length > 200 %}...{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
+                        <a href="{{ url_for('editar_post', post_id=post.id) }}" class="btn" style="margin-right: 1rem;">✏️ Editar</a>
+                        
+                        <form method="POST" action="{{ url_for('deletar_post', post_id=post.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-warning" 
+                                    onclick="return confirm('❌ Deletar o post \'{{ post.titulo }}\'?')">
+                                🗑️ Deletar
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+            
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="{{ url_for('novo_post') }}" class="btn btn-success">✍️ Criar Novo Post</a>
+            </div>
+            
+        {% else %}
+            <div style="text-align: center; padding: 3rem; background: #f8f9fa; border-radius: 10px;">
+                <h3 style="color: #666;">📝 Nenhum post publicado ainda</h3>
+                <p style="color: #999; margin: 1rem 0;">{{ usuario.nome }} ainda não escreveu nenhum post.</p>
+                <a href="{{ url_for('novo_post') }}" class="btn btn-success">✍️ Criar Primeiro Post</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Demonstração do relacionamento ORM -->
+    <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #28a745;">
+        <h4 style="color: #28a745;">🔗 Relacionamento Automático SQLAlchemy:</h4>
+        <pre style="background: #2d3748; color: #e2e8f0; padding: 1rem; border-radius: 5px; margin-top: 1rem;"><code># Uma única consulta busca o usuário:
+usuario = Usuario.query.get_or_404({{ usuario.id }})
+
+# Relacionamento automático traz TODOS os posts:
+posts = usuario.posts  # Lista de objetos Post!
+
+# Não precisamos fazer JOIN manual:
+# SELECT p.* FROM posts p WHERE p.autor_id = {{ usuario.id }}
+# SQLAlchemy fez isso automaticamente!
+
+# Acesso bidirecional também funciona:
+for post in usuario.posts:
+    print(f"Post: {post.titulo}")
+    print(f"Autor: {post.autor.nome}")  # Volta para o usuário!</code></pre>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Post - {{ post.titulo }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>✏️ Editar Post</h1>
+    <p style="color: #666; margin-bottom: 2rem;">
+        Editando post criado por <strong>{{ post.autor.nome }}</strong> 
+        em {{ post.criado_em.strftime('%d/%m/%Y às %H:%M') }}
+    </p>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <form method="POST" style="max-width: 800px;">
+        <div class="form-group">
+            <label for="titulo">📝 Título do Post:</label>
+            <input type="text" 
+                   id="titulo" 
+                   name="titulo" 
+                   value="{{ post.titulo }}"
+                   required>
+        </div>
+        
+        <div class="form-group">
+            <label for="conteudo">📄 Conteúdo:</label>
+            <textarea id="conteudo" 
+                      name="conteudo" 
+                      rows="15" 
+                      required>{{ post.conteudo }}</textarea>
+        </div>
+        
+        <!-- Informações do post -->
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 10px; margin: 1rem 0;">
+            <h4 style="color: #667eea;">📊 Informações do Post:</h4>
+            <ul style="margin-top: 0.5rem; color: #666;">
+                <li><strong>ID:</strong> #{{ post.id }}</li>
+                <li><strong>Autor:</strong> {{ post.autor.nome }} ({{ post.autor.email }})</li>
+                <li><strong>Criado em:</strong> {{ post.criado_em.strftime('%d/%m/%Y às %H:%M:%S') }}</li>
+                <li><strong>Caracteres:</strong> {{ post.conteudo|length }}</li>
+            </ul>
+        </div>
+        
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-success">💾 Salvar Alterações</button>
+            <a href="{{ url_for('home') }}" class="btn btn-warning">❌ Cancelar</a>
+            <a href="{{ url_for('perfil_usuario', user_id=post.autor_id) }}" class="btn btn-info">👤 Ver Autor</a>
+        </div>
+    </form>
+    
+    <!-- Histórico simulado -->
+    <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #28a745;">
+        <h4 style="color: #28a745;">📈 Funcionalidades ORM em Ação:</h4>
+        <ul style="margin-top: 1rem; color: #666;">
+            <li>✅ <strong>Busca automática:</strong> <code>Post.query.get_or_404({{ post.id }})</code></li>
+            <li>✅ <strong>Relacionamento:</strong> <code>post.autor.nome</code> (JOIN automático)</li>
+            <li>✅ <strong>Update simples:</strong> Modifica atributos e chama <code>db.session.commit()</code></li>
+            <li>✅ <strong>Validação:</strong> SQLAlchemy detecta mudanças automaticamente</li>
+        </ul>
+    </div>
+    
+    <!-- Preview do que acontece no backend -->
+    <details style="margin-top: 2rem;">
+        <summary style="cursor: pointer; color: #667eea; font-weight: bold;">🔍 Ver código Python executado (clique para expandir)</summary>
+        <pre style="background: #2d3748; color: #e2e8f0; padding: 1rem; border-radius: 5px; margin-top: 1rem;"><code># 1. Buscar o post para editar:
+post = Post.query.get_or_404({{ post.id }})
+
+# 2. Objeto automaticamente populado com dados:
+print(post.titulo)        # "{{ post.titulo }}"
+print(post.autor.nome)    # "{{ post.autor.nome }}" (JOIN automático!)
+print(post.criado_em)     # {{ post.criado_em }}
+
+# 3. Ao submeter o formulário:
+post.titulo = "{{ post.titulo }}"
+post.conteudo = "{{ post.conteudo[:50] }}..."
+
+# 4. SQLAlchemy detecta mudanças e salva:
+db.session.commit()  # Gera UPDATE automaticamente!</code></pre>
+    </details>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Demo ORM - SQLAlchemy{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>🧪 Demonstração SQLAlchemy ORM</h1>
+    <p style="color: #666; margin-bottom: 2rem;">
+        Esta página executa consultas ORM em tempo real e mostra os resultados!
+    </p>
+    
+    <div class="feature-highlight">
+        <h3 style="margin: 0;">🎯 Objetivo da Demo</h3>
+        <p style="margin: 0.5rem 0 0 0;">
+            Mostrar como SQLAlchemy abstrai SQL complexo em código Python simples e legível.
+        </p>
+    </div>
+    
+    <div class="card">
+        <h3 style="color: #667eea; margin-bottom: 1rem;">📊 Resultados das Consultas ORM:</h3>
+        
+        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; font-family: monospace; white-space: pre-line;">
+            {% for resultado in resultados %}
+                {{ resultado }}
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Explicação das consultas -->
+    <div class="card">
+        <h3 style="color: #28a745; margin-bottom: 1rem;">🔧 Consultas Executadas:</h3>
+        
+        <div style="background: #2d3748; color: #e2e8f0; padding: 1.5rem; border-radius: 10px; overflow-x: auto;">
+            <pre><code># 1. Contagem simples
+Usuario.query.count()                    # SELECT COUNT(*) FROM usuarios
+Post.query.count()                       # SELECT COUNT(*) FROM posts
+
+# 2. Filtro com LIKE
+Usuario.query.filter(Usuario.nome.contains('João')).all()
+# SQL: SELECT * FROM usuarios WHERE nome LIKE '%João%'
+
+# 3. Relacionamento automático
+usuario = Usuario.query.first()
+posts_do_usuario = usuario.posts         # Lazy loading automático!
+
+# 4. JOIN explícito
+Post.query.join(Usuario).all()
+# SQL: SELECT posts.* FROM posts JOIN usuarios ON usuarios.id = posts.autor_id
+
+# 5. Filtro por data
+from datetime import datetime, timedelta
+um_mes_atras = datetime.utcnow() - timedelta(days=30)
+Post.query.filter(Post.criado_em >= um_mes_atras).count()
+
+# 6. Agregação com GROUP BY
+db.session.query(
+    Usuario.nome,
+    func.count(Post.id).label('total')
+).join(Post).group_by(Usuario.id).order_by(func.count(Post.id).desc()).first()
+</code></pre>
+        </div>
+    </div>
+    
+    <!-- Comparação SQL vs ORM -->
+    <div class="card">
+        <h3 style="color: #f5576c; margin-bottom: 1rem;">⚖️ SQL Manual vs SQLAlchemy ORM:</h3>
+        
+        <div class="grid">
+            <div>
+                <h4 style="color: #dc3545;">❌ SQL Manual (complexo):</h4>
+                <pre style="background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 5px;"><code>cursor = conn.execute("""
+    SELECT u.nome, COUNT(p.id) as total
+    FROM usuarios u
+    LEFT JOIN posts p ON u.id = p.autor_id
+    WHERE u.nome LIKE ?
+    GROUP BY u.id
+    ORDER BY total DESC
+""", ('%João%',))
+
+results = cursor.fetchall()
+for row in results:
+    print(f"{row['nome']}: {row['total']}")</code></pre>
+            </div>
+            
+            <div>
+                <h4 style="color: #28a745;">✅ SQLAlchemy ORM (simples):</h4>
+                <pre style="background: #d4edda; color: #155724; padding: 1rem; border-radius: 5px;"><code>results = db.session.query(
+    Usuario.nome,
+    func.count(Post.id).label('total')
+).outerjoin(Post).filter(
+    Usuario.nome.contains('João')
+).group_by(Usuario.id).order_by(
+    func.count(Post.id).desc()
+).all()
+
+for nome, total in results:
+    print(f"{nome}: {total}")</code></pre>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Links de navegação -->
+    <div style="margin-top: 2rem; text-align: center;">
+        <a href="{{ url_for('home') }}" class="btn">🏠 Voltar ao Blog</a>
+        <a href="{{ url_for('estatisticas') }}" class="btn btn-success">📊 Ver Estatísticas</a>
+        <a href="{{ url_for('api_usuarios') }}" class="btn btn-info">🔌 API Usuários</a>
+        <a href="{{ url_for('api_posts') }}" class="btn btn-info">🔌 API Posts</a>
+    </div>
+</div>
+{% endblock %}

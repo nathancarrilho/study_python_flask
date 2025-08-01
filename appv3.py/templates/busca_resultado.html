@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Resultados da Busca{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>🔍 Resultados para: "{{ termo }}"</h1>
+    <p>Encontrados {{ posts|length }} resultado(s)</p>
+    
+    <div style="margin-bottom: 2rem;">
+        <a href="{{ url_for('buscar') }}" class="btn">🔍 Nova Busca</a>
+        <a href="{{ url_for('home') }}" class="btn btn-warning">🏠 Voltar</a>
+    </div>
+    
+    {% if posts %}
+        {% for post in posts %}
+            <article class="card" style="margin-bottom: 2rem;">
+                <h2>{{ post.titulo }}</h2>
+                <p style="color: #666; margin-bottom: 1rem;">
+                    👤 Por: <strong>{{ post.autor }}</strong> | 
+                    📅 {{ post.criado_em[:19] }}
+                </p>
+                <p>{{ post.conteudo }}</p>
+            </article>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-warning">
+            <p>📭 Nenhum post encontrado com o termo "{{ termo }}".</p>
+            <p>Tente usar palavras diferentes ou menos específicas.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

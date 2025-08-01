@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Busca: "{{ termo }}" - SQLAlchemy ORM{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>🔍 Resultados da Busca</h1>
+    
+    {% if termo %}
+        <div style="background: #667eea; color: white; padding: 1rem; border-radius: 10px; margin-bottom: 2rem;">
+            <h3 style="margin: 0;">Buscando por: "<strong>{{ termo }}</strong>"</h3>
+            <p style="margin: 0.5rem 0 0 0;">
+                Encontrados <strong>{{ posts|length }}</strong> resultado(s)
+            </p>
+        </div>
+    {% endif %}
+    
+    <div style="margin-bottom: 2rem;">
+        <a href="{{ url_for('buscar') }}" class="btn btn-info">🔍 Nova Busca</a>
+        <a href="{{ url_for('home') }}" class="btn btn-warning">🏠 Voltar ao Blog</a>
+    </div>
+    
+    {% if posts %}
+        {% for post in posts %}
+            <article class="card" style="margin-bottom: 2rem;">
+                <h2 style="color: #667eea;">{{ post.titulo }}</h2>
+                <p style="color: #666; margin-bottom: 1rem;">
+                    👤 Por: <strong>{{ post.autor.nome }}</strong> | 
+                    📅 {{ post.criado_em.strftime('%d/%m/%Y às %H:%M') }} |
+                    📏 {{ post.conteudo|length }} caracteres
+                </p>
+                
+                <!-- Destacar termo buscado no conteúdo -->
+                <div style="line-height: 1.7;">
+                    {% if termo in post.conteudo %}
+                        {{ post.conteudo|replace(termo, '<mark style="background: yellow; padding: 0.2rem;">' + termo + '</mark>')|safe }}
+                    {% else %}
+                        {{ post.conteudo }}
+                    {% endif %}
+                </div>
+                
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                    <a href="{{ url_for('editar_post', post_id=post.id) }}" class="btn" style="margin-right: 1rem;">✏️ Editar</a>
+                    <a href="{{ url_for('perfil_usuario', user_id=post.autor_id) }}" class="btn btn-info">👤 Ver Autor</a>
+                </div>
+            </article>
+        {% endfor %}
+    {% else %}
+        {% if termo %}
+            <div class="card" style="text-align: center; padding: 3rem;">
+                <h2 style="color: #667eea;">📭 Nenhum resultado encontrado</h2>
+                <p style="color: #666; margin: 1rem 0;">
+                    Não encontramos posts com o termo "<strong>{{ termo }}</strong>".
+                </p>
+                <p style="color: #999; margin-bottom: 2rem;">
+                    Tente usar palavras diferentes ou menos específicas.
+                </p>
+                <a href="{{ url_for('buscar') }}" class="btn btn-info">🔍 Tentar Novamente</a>
+            </div>
+        {% endif %}
+    {% endif %}
+    
+    <!-- Demonstração da consulta ORM -->
+    {% if termo %}
+        <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #667eea;">
+            <h4 style="color: #667eea;">⚙️ Consulta ORM Executada:</h4>
+            <pre style="background: #2d3748; color: #e2e8f0; padding: 1rem; border-radius: 5px; margin-top: 1rem;"><code># Query SQLAlchemy para buscar "{{ termo }}":
+posts = Post.query.filter(
+    db.or_(
+        Post.titulo.contains('{{ termo }}'),
+        Post.conteudo.contains('{{ termo }}')
+    )
+).order_by(Post.criado_em.desc()).all()
+
+# SQL gerado automaticamente:
+# SELECT posts.* FROM posts 
+# WHERE (posts.titulo LIKE '%{{ termo }}%' 
+#    OR posts.conteudo LIKE '%{{ termo }}%')
+# ORDER BY posts.criado_em DESC
+
+# Relacionamentos automáticos:
+for post in posts:
+    print(post.autor.nome)  # JOIN automático!</code></pre>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}🏠 Voltar ao Blog</a>
+    </div>
+    
+    {% if posts %}
+        {% for post in posts %}
+            <article class="card" style="margin-bottom: 2rem;">
+                <h2 style="color: #667eea;">{{ post.titulo }}</h2>
+                <p style="color: #666; margin-bottom: 1rem;">
+                    👤 Por: <strong>{{ post.autor.nome }}</strong> | 
+                    📅 {{ post.criado_em.strftime('%d/%m/%Y às %H:%M') }} |
+                    📏 {{ post.conteudo|length }} caracteres
+                </p>
+                
+                <!-- Destacar termo buscado no conteúdo -->
+                <div style="line-height: 1.7;">
+                    {% if termo in post.conteudo %}
+                        {{ post.conteudo|replace(termo, '<mark style="background: yellow; padding: 0.2rem;">' + termo + '</mark>')|safe }}
+                    {% else %}
+                        {{ post.conteudo }}
+                    {% endif %}
+                </div>
+                
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                    <a href="{{ url_for('editar_post', post_id=post.id) }}" class="btn" style="margin-right: 1rem;">✏️ Editar</a>
+                    <a href="{{ url_for('perfil_usuario', user_id=post.autor_id) }}" class="btn btn-info">👤 Ver Autor</a>
+                </div>
+            </article>
+        {% endfor %}
+    {% else %}
+        {% if termo %}
+            <div class="card" style="text-align: center; padding: 3rem;">
+                <h2 style="color: #667eea;">📭 Nenhum resultado encontrado</h2>
+                <p style="color: #666; margin: 1rem 0;">
+                    Não encontramos posts com o termo "<strong>{{ termo }}</strong>".
+                </p>
+                <p style="color: #999; margin-bottom: 2rem;">
+                    Tente usar palavras diferentes ou menos específicas.
+                </p>
+                <a href="{{ url_for('buscar') }}" class="btn btn-info">🔍 Tentar Novamente</a>
+            </div>
+        {% endif %}
+    {% endif %}
+    
+    <!-- Demonstração da consulta ORM -->
+    {% if termo %}
+        <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #667eea;">
+            <h4 style="color: #667eea;">⚙️ Consulta ORM Executada:</h4>
+            <pre style="background: #2d3748; color: #e2e8f0; padding: 1rem; border-radius: 5px; margin-top: 1rem;"><code># Query SQLAlchemy para buscar "{{ termo }}":
+posts = Post.query.filter(
+    db.or_(
+        Post.titulo.contains('{{ termo }}'),
+        Post.conteudo.contains('{{ termo }}')
+    )
+).order_by(Post.criado_em.desc()).all()
+
+# SQL gerado automaticamente:
+# SELECT posts.* FROM posts 
+# WHERE (posts.titulo LIKE '%{{ termo }}%' 
+#    OR posts.conteudo LIKE '%{{ termo }}%')
+# ORDER BY posts.criado_em DESC
+
+# Relacionamentos automáticos:
+for post in posts:
+    print(post.autor.nome)  # JOIN automático!</code></pre>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
